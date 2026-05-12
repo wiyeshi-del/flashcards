@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAD Flashcards — Politeknik Kuching Sarawak</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #13111a;
+  --surface: #1e1b2e;
+  --card-bg: #252238;
+  --card-front: #2a2640;
+  --card-back: #1b2e40;
+  --border: #3a3558;
+  --text: #e8e4f5;
+  --text-2: #a09cbf;
+  --text-3: #6b6888;
+  --accent: #7c5cfc;
+  --accent-2: #fc5c7d;
+  --accent-3: #5cf8c8;
+  --accent-4: #fce05c;
+  --font-h: 'Bebas Neue', Impact, sans-serif;
+  --font-b: 'Nunito', sans-serif;
+  --font-m: 'Fira Code', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-b);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* bg texture */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 10%, rgba(124,92,252,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 90%, rgba(92,248,200,0.07) 0%, transparent 55%);
+  pointer-events: none; z-index: 0;
+}
+
+/* ── HEADER ── */
+.header {
+  position: relative; z-index: 10;
+  padding: 40px 32px 24px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(30,27,46,0.85);
+  backdrop-filter: blur(12px);
+}
+.header-inner { max-width: 960px; margin: 0 auto; }
+.header-tag {
+  font-family: var(--font-m); font-size: 11px;
+  letter-spacing: 3px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 6px;
+}
+.header h1 {
+  font-family: var(--font-h);
+  font-size: clamp(38px, 7vw, 72px);
+  letter-spacing: 2px;
+  line-height: 1;
+  background: linear-gradient(135deg, #fff 0%, var(--accent) 60%, var(--accent-2) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.header-sub {
+  font-size: 14px; color: var(--text-2);
+  margin-top: 8px; font-weight: 300;
+}
+
+/* ── CONTROLS ── */
+.controls {
+  position: relative; z-index: 10;
+  max-width: 960px; margin: 0 auto;
+  padding: 20px 32px;
+  display: flex; flex-wrap: wrap; gap: 10px;
+  align-items: center;
+}
+
+/* Stats bar */
+.stats-bar {
+  display: flex; gap: 20px; align-items: center;
+  flex-wrap: wrap; margin-bottom: 0;
+}
+.stat {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 2px;
+}
+.stat-val {
+  font-family: var(--font-h); font-size: 28px;
+  line-height: 1;
+}
+.stat-label {
+  font-family: var(--font-m); font-size: 9px;
+  text-transform: uppercase; letter-spacing: 2px;
+  color: var(--text-3);
+}
+.stat-val.blue { color: var(--accent); }
+.stat-val.green { color: var(--accent-3); }
+.stat-val.red { color: var(--accent-2); }
+.stat-val.yellow { color: var(--accent-4); }
+
+.sep { width: 1px; height: 40px; background: var(--border); }
+
+/* Filter chips */
+.filter-chips {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin-left: auto;
+}
+.chip {
+  font-family: var(--font-m); font-size: 11px;
+  padding: 6px 14px; border-radius: 20px;
+  border: 1px solid var(--border);
+  color: var(--text-2); cursor: pointer;
+  transition: all 0.2s; letter-spacing: 0.5px;
+  background: transparent; text-transform: uppercase;
+}
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.chip.active {
+  background: var(--accent); border-color: var(--accent);
+  color: #fff; font-weight: 600;
+}
+.chip.t1.active { background: #7c5cfc; border-color: #7c5cfc; }
+.chip.t2.active { background: #fc5c7d; border-color: #fc5c7d; }
+.chip.t3.active { background: #5cf8c8; border-color: #5cf8c8; color: #0a2a20; }
+.chip.t4.active { background: #fce05c; border-color: #fce05c; color: #2a1e00; }
+.chip.t5.active { background: #fc9d5c; border-color: #fc9d5c; color: #2a0e00; }
+
+/* Action buttons */
+.btn {
+  font-family: var(--font-b); font-size: 13px; font-weight: 600;
+  padding: 8px 18px; border-radius: 8px;
+  border: 1px solid var(--border);
+  cursor: pointer; transition: all 0.2s;
+  background: var(--surface); color: var(--text-2);
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary {
+  background: var(--accent); border-color: var(--accent);
+  color: #fff;
+}
+.btn.primary:hover { background: #6a4ce0; }
+
+/* Progress bar */
+.progress-wrap {
+  max-width: 960px; margin: 0 auto;
+  padding: 0 32px 12px;
+  position: relative; z-index: 10;
+}
+.progress-info {
+  display: flex; justify-content: space-between;
+  font-family: var(--font-m); font-size: 11px;
+  color: var(--text-3); margin-bottom: 6px;
+  letter-spacing: 1px;
+}
+.progress-track {
+  height: 4px; background: var(--border); border-radius: 2px;
+}
+.progress-fill {
+  height: 100%; border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transition: width 0.4s ease;
+}
+
+/* ── CARD ARENA ── */
+.arena {
+  position: relative; z-index: 10;
+  max-width: 960px; margin: 0 auto;
+  padding: 24px 32px 40px;
+}
+
+/* the flip card */
+.card-scene {
+  perspective: 1200px;
+  max-width: 680px; margin: 0 auto;
+  cursor: pointer;
+}
+.card-wrap {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+  border-radius: 20px;
+}
+.card-wrap.flipped { transform: rotateY(180deg); }
+.card-face {
+  backface-visibility: hidden;
+  border-radius: 20px;
+  padding: 48px 44px;
+  min-height: 280px;
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  text-align: center;
+  border: 1px solid var(--border);
+  position: relative; overflow: hidden;
+}
+.card-front {
+  background: var(--card-front);
+}
+.card-back {
+  background: var(--card-back);
+  position: absolute; inset: 0;
+  transform: rotateY(180deg);
+  overflow: auto;
+}
+
+/* card decorative accent line */
+.card-face::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 3px;
+  border-radius: 20px 20px 0 0;
+}
+.card-front::before { background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+.card-back::before { background: linear-gradient(90deg, var(--accent-3), var(--accent)); }
+
+/* topic tag on card */
+.card-topic-tag {
+  font-family: var(--font-m); font-size: 10px;
+  letter-spacing: 2px; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 4px;
+  position: absolute; top: 18px; left: 18px;
+}
+.card-side-label {
+  font-family: var(--font-m); font-size: 10px;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--text-3);
+  position: absolute; top: 18px; right: 18px;
+}
+.card-num {
+  font-family: var(--font-h); font-size: 100px;
+  color: rgba(255,255,255,0.03);
+  position: absolute; bottom: -10px; right: 14px;
+  line-height: 1; pointer-events: none; user-select: none;
+}
+
+.card-q {
+  font-size: 22px; font-weight: 700;
+  line-height: 1.4; color: #fff;
+  max-width: 520px;
+}
+.card-hint {
+  margin-top: 20px;
+  font-family: var(--font-m); font-size: 11px;
+  color: var(--text-3); letter-spacing: 1px;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100% { opacity:.4; } 50% { opacity:.9; } }
+
+.card-a-label {
+  font-family: var(--font-m); font-size: 11px;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--accent-3); margin-bottom: 16px;
+  align-self: flex-start;
+}
+.card-answer {
+  font-size: 15px; line-height: 1.7;
+  color: var(--text); text-align: left;
+  width: 100%;
+}
+.card-answer strong { color: var(--accent-4); font-weight: 700; }
+.card-answer .kw {
+  background: rgba(124,92,252,0.2);
+  color: #b89fff;
+  padding: 1px 6px; border-radius: 3px;
+  font-family: var(--font-m); font-size: 12.5px;
+}
+.card-answer ul { padding-left: 18px; margin: 6px 0; }
+.card-answer ul li { margin-bottom: 5px; }
+
+/* ── NAVIGATION ── */
+.nav-row {
+  display: flex; justify-content: center; align-items: center;
+  gap: 12px; margin-top: 28px; flex-wrap: wrap;
+}
+.nav-btn {
+  width: 48px; height: 48px; border-radius: 50%;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text-2); font-size: 20px;
+  cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center;
+}
+.nav-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.nav-btn:disabled:hover { background: var(--surface); border-color: var(--border); color: var(--text-2); }
+
+.know-row {
+  display: flex; justify-content: center; gap: 10px;
+  margin-top: 16px;
+}
+.know-btn {
+  padding: 10px 24px; border-radius: 10px;
+  font-family: var(--font-b); font-size: 14px; font-weight: 700;
+  cursor: pointer; transition: all 0.2s; border: none;
+}
+.know-btn.yes { background: rgba(92,248,200,0.15); color: var(--accent-3); border: 1px solid rgba(92,248,200,0.3); }
+.know-btn.yes:hover { background: var(--accent-3); color: #0a2a20; }
+.know-btn.no { background: rgba(252,92,125,0.15); color: var(--accent-2); border: 1px solid rgba(252,92,125,0.3); }
+.know-btn.no:hover { background: var(--accent-2); color: #fff; }
+.know-btn.skip { background: rgba(255,255,255,0.05); color: var(--text-3); border: 1px solid var(--border); font-size: 12px; padding: 10px 16px; }
+.know-btn.skip:hover { background: rgba(255,255,255,0.1); color: var(--text-2); }
+
+/* ── GRID VIEW ── */
+.grid-view {
+  display: none;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+  max-width: 960px; margin: 0 auto;
+  padding: 24px 32px 40px;
+  position: relative; z-index: 10;
+}
+.grid-view.visible { display: grid; }
+.arena.hidden { display: none; }
+
+.grid-card {
+  background: var(--card-front);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative; overflow: hidden;
+}
+.grid-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+}
+.grid-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(124,92,252,0.15); }
+.grid-card .gc-tag {
+  font-family: var(--font-m); font-size: 9px;
+  letter-spacing: 2px; text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.grid-card .gc-q {
+  font-size: 13.5px; font-weight: 700;
+  color: var(--text); line-height: 1.4;
+  margin-bottom: 12px;
+}
+.grid-card .gc-a {
+  font-size: 12px; color: var(--text-2);
+  line-height: 1.55; display: none;
+  border-top: 1px solid var(--border);
+  padding-top: 10px; margin-top: 4px;
+}
+.grid-card.revealed .gc-a { display: block; }
+.gc-reveal {
+  font-family: var(--font-m); font-size: 9px;
+  letter-spacing: 1px; text-transform: uppercase;
+  color: var(--text-3);
+}
+.grid-card.revealed .gc-reveal { display: none; }
+.gc-status {
+  position: absolute; top: 12px; right: 12px;
+  font-size: 14px;
+}
+
+/* ── VIEW TOGGLE ── */
+.view-toggle {
+  display: flex; gap: 4px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 3px;
+}
+.view-btn {
+  padding: 5px 12px; border-radius: 5px;
+  border: none; cursor: pointer;
+  font-family: var(--font-m); font-size: 11px;
+  color: var(--text-3); background: transparent;
+  transition: all 0.15s; letter-spacing: 1px;
+}
+.view-btn.active { background: var(--accent); color: #fff; }
+
+/* ── COMPLETE SCREEN ── */
+.complete-screen {
+  display: none;
+  position: relative; z-index: 10;
+  max-width: 480px; margin: 0 auto;
+  padding: 60px 32px;
+  text-align: center;
+}
+.complete-screen.visible { display: block; }
+.complete-screen h2 {
+  font-family: var(--font-h);
+  font-size: 64px; letter-spacing: 2px;
+  background: linear-gradient(135deg, var(--accent-3), var(--accent));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.score-big {
+  font-family: var(--font-h); font-size: 96px;
+  color: var(--accent-4); line-height: 1;
+  margin: 12px 0;
+}
+.score-label { font-size: 14px; color: var(--text-2); margin-bottom: 28px; }
+
+/* ── TOPIC COLOURS ── */
+.t1 { color: #a98cff; }
+.t1-bg { background: rgba(124,92,252,0.15); }
+.t1-bar::before { background: #7c5cfc; }
+
+.t2 { color: #ff8caa; }
+.t2-bg { background: rgba(252,92,125,0.15); }
+.t2-bar::before { background: #fc5c7d; }
+
+.t3 { color: #5cf8c8; }
+.t3-bg { background: rgba(92,248,200,0.15); }
+.t3-bar::before { background: #5cf8c8; }
+
+.t4 { color: #fce05c; }
+.t4-bg { background: rgba(252,224,92,0.15); }
+.t4-bar::before { background: #fce05c; }
+
+.t5 { color: #fc9d5c; }
+.t5-bg { background: rgba(252,157,92,0.15); }
+.t5-bar::before { background: #fc9d5c; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 600px) {
+  .header { padding: 28px 20px 20px; }
+  .controls, .progress-wrap, .arena, .grid-view { padding-left: 16px; padding-right: 16px; }
+  .card-face { padding: 36px 24px; min-height: 240px; }
+  .card-q { font-size: 18px; }
+  .filter-chips { margin-left: 0; }
+  .stats-bar { gap: 12px; }
+  .sep { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div class="header-tag">Politeknik Kuching Sarawak · SAD</div>
+    <h1>FLASHCARDS</h1>
+    <div class="header-sub">80 exam-ready cards · Topics 1–5 · Tap any card to flip</div>
+  </div>
+</div>
+
+<!-- CONTROLS -->
+<div class="controls">
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-val blue" id="statTotal">80</div><div class="stat-label">Total</div></div>
+    <div class="stat"><div class="stat-val yellow" id="statCurrent">1</div><div class="stat-label">Current</div></div>
+    <div class="sep"></div>
+    <div class="stat"><div class="stat-val green" id="statKnow">0</div><div class="stat-label">Know</div></div>
+    <div class="stat"><div class="stat-val red" id="statLearn">0</div><div class="stat-label">Review</div></div>
+  </div>
+  <div class="filter-chips">
+    <button class="chip active" onclick="filterCards('all', this)">All</button>
+    <button class="chip t1" onclick="filterCards('t1', this)">T1: Intro</button>
+    <button class="chip t2" onclick="filterCards('t2', this)">T2: Planning</button>
+    <button class="chip t3" onclick="filterCards('t3', this)">T3: Analysis</button>
+    <button class="chip t4" onclick="filterCards('t4', this)">T4: Design</button>
+    <button class="chip t5" onclick="filterCards('t5', this)">T5: Implementation</button>
+    <button class="chip" onclick="filterCards('review', this)">⭐ Review</button>
+  </div>
+  <div class="view-toggle">
+    <button class="view-btn active" id="btnFlipper" onclick="setView('flip')">Flip</button>
+    <button class="view-btn" id="btnGrid" onclick="setView('grid')">Grid</button>
+  </div>
+  <button class="btn" onclick="shuffleCards()">🔀 Shuffle</button>
+  <button class="btn" onclick="resetAll()">↺ Reset</button>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-wrap">
+  <div class="progress-info">
+    <span id="progressLabel">Card 1 of 80</span>
+    <span id="progressPct">0%</span>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:1.25%"></div></div>
+</div>
+
+<!-- FLIP VIEW -->
+<div class="arena" id="arenaEl">
+  <div class="card-scene" onclick="flipCard()">
+    <div class="card-wrap" id="cardWrap">
+      <!-- FRONT -->
+      <div class="card-face card-front">
+        <div class="card-topic-tag" id="cardTag">T1</div>
+        <div class="card-side-label">QUESTION</div>
+        <div class="card-num" id="cardNum">01</div>
+        <div class="card-q" id="cardQ">Loading…</div>
+        <div class="card-hint">tap to reveal answer</div>
+      </div>
+      <!-- BACK -->
+      <div class="card-face card-back">
+        <div class="card-topic-tag" id="cardTagB">T1</div>
+        <div class="card-side-label">ANSWER</div>
+        <div class="card-a-label">✦ Answer</div>
+        <div class="card-answer" id="cardA">…</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="nav-btn" id="btnPrev" onclick="prevCard()" title="Previous">‹</button>
+    <div class="know-row">
+      <button class="know-btn no" onclick="markCard('review')">✗ Still learning</button>
+      <button class="know-btn skip" onclick="nextCard()">Skip →</button>
+      <button class="know-btn yes" onclick="markCard('know')">✓ Got it!</button>
+    </div>
+    <button class="nav-btn" id="btnNext" onclick="nextCard()" title="Next">›</button>
+  </div>
+</div>
+
+<!-- GRID VIEW -->
+<div class="grid-view" id="gridEl"></div>
+
+<!-- COMPLETE SCREEN -->
+<div class="complete-screen" id="completeEl">
+  <h2>DECK COMPLETE!</h2>
+  <div class="score-big" id="scoreNum">0%</div>
+  <div class="score-label" id="scoreLabel">cards marked "Got it!"</div>
+  <button class="btn primary" onclick="resetAll()" style="margin-top:20px;font-size:15px;padding:12px 28px;">Play Again</button>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+//  FLASHCARD DATA — 80 cards from the PDF
+// ═══════════════════════════════════════════
+const ALL_CARDS = [
+  // ── TOPIC 1: Introduction ──
+  { id:1, topic:'t1', tLabel:'T1 · Intro',
+    q:'What is an Information System?',
+    a:'A system that combines <strong>technology, people, and data</strong> to provide support for business functions such as order processing, inventory control, human resources, and accounting.' },
+  { id:2, topic:'t1', tLabel:'T1 · Intro',
+    q:'What are the 5 components of an Information System?',
+    a:'<ul><li><strong>Hardware</strong> — servers, PCs, cables, scanners</li><li><strong>Software</strong> — system + application programs</li><li><strong>Data</strong> — raw material transformed into useful info</li><li><strong>Processes</strong> — tasks and business functions</li><li><strong>People</strong> — stakeholders: users + IT staff</li></ul>' },
+  { id:3, topic:'t1', tLabel:'T1 · Intro',
+    q:'What does SDLC stand for, and what does it describe?',
+    a:'<strong>System Development Life Cycle</strong> — a process used to develop a system step by step from start to finish.' },
+  { id:4, topic:'t1', tLabel:'T1 · Intro',
+    q:'Who are stakeholders in a system project?',
+    a:'People who have an interest in an IS, including:<ul><li><strong>Users</strong> — end users (customers, employees, managers)</li><li><strong>IT Staff</strong> — analysts, programmers, network admins</li></ul>' },
+  { id:5, topic:'t1', tLabel:'T1 · Intro',
+    q:'Name the 6 SDLC phases in order.',
+    a:'<ul><li>1. <strong>Planning</strong> — Preliminary Investigation Report</li><li>2. <strong>Analysis</strong> — System Requirements Document</li><li>3. <strong>Design</strong> — System Design Specification</li><li>4. <strong>Development</strong> — Working Programs + Documentation</li><li>5. <strong>Implementation</strong> — Operational System + Final Report</li><li>6. <strong>Maintenance</strong> — Updated System</li></ul>' },
+  { id:6, topic:'t1', tLabel:'T1 · Intro',
+    q:'What is the Structured Analysis approach?',
+    a:'Represents the system as <strong>data and processes</strong>. Relies on DFDs and process descriptions. Uses the <strong>Waterfall model</strong> — 5 phases: requirement, design, construction, testing, maintenance. Well-documented and suits traditional PM tools.' },
+  { id:7, topic:'t1', tLabel:'T1 · Intro',
+    q:'What is the Object-Oriented (OO) approach?',
+    a:'Views a system as a collection of <strong>objects</strong> that combine data (attributes) and processes (methods). Objects represent real-world entities. Code is <strong>reusable via inheritance</strong>. Uses UML diagrams. Integrates easily with Java, C++, Swift.' },
+  { id:8, topic:'t1', tLabel:'T1 · Intro',
+    q:'What is the Agile/Adaptive approach?',
+    a:'Stresses <strong>intense team-based effort</strong> using short iterations (sprints). Very flexible — user requirements drive the end result. Uses Scrum (rugby term). Disadvantage: <strong>lack of documentation</strong> can introduce risk.' },
+  { id:9, topic:'t1', tLabel:'T1 · Intro',
+    q:'What is the Waterfall model? Give its key feature.',
+    a:'Traditional SDLC model where each phase <strong>flows down</strong> sequentially into the next. Each phase has specific <strong>deliverables and a review process</strong>. Best for smaller projects with well-understood, stable requirements.' },
+  { id:10, topic:'t1', tLabel:'T1 · Intro',
+    q:'What is the Spiral model? Who created it?',
+    a:'Created by <strong>Barry Boehm</strong> in the 1990s. A series of iterations: <strong>Planning → Risk Analysis → Engineering → Evaluation</strong>. Each iteration must be accepted, rejected, or changed by the user. Good for large, complex, risky projects.' },
+  { id:11, topic:'t1', tLabel:'T1 · Intro',
+    q:'What is Prototyping in SDLC?',
+    a:'An <strong>early working version</strong> of an IS used as a benchmark or developed into the final system. 4 types: <strong>Rapid Throwaway, Evolutionary, Incremental, Extreme</strong>. Speeds up development; good when users need to see examples before confirming needs.' },
+  { id:12, topic:'t1', tLabel:'T1 · Intro',
+    q:'What is RAD? What is its primary objective?',
+    a:'<strong>Rapid Application Development</strong> — team-based technique to speed up IS development. Primary objective: <strong>reduce development time and costs</strong>. Relies heavily on prototyping and user involvement. Like JAD but goes much further. Uses CASE tools.' },
+  { id:13, topic:'t1', tLabel:'T1 · Intro',
+    q:'What is JAD? How is it conducted?',
+    a:'<strong>Joint Application Development</strong> — structured methodology for gathering and negotiating requirements. Conducted via <strong>offsite workshops</strong> using group dynamics, visual aids, and an organised rational process. End users + executives + developers design together. Focuses on <strong>business perspective</strong>, not technical.' },
+  { id:14, topic:'t1', tLabel:'T1 · Intro',
+    q:'What is a Gantt chart and when is it used?',
+    a:'A <strong>horizontal bar chart</strong> developed by Henry L. Gantt that represents tasks over time. Used to show <strong>planned and actual progress</strong>. Provides an overview snapshot. Best for simpler projects. Limitation: does not provide enough detail for complex projects.' },
+  { id:15, topic:'t1', tLabel:'T1 · Intro',
+    q:'What is a PERT/CPM chart and when is it used?',
+    a:'<strong>Program Evaluation Review Technique</strong> — a network of task boxes connected by arrows. Developed by U.S. Navy for complex projects (e.g., nuclear submarines). More useful for <strong>scheduling, monitoring, and controlling</strong> complex projects. Clearly shows the <strong>critical path</strong>.' },
+  { id:16, topic:'t1', tLabel:'T1 · Intro',
+    q:'What is the Critical Path in project management?',
+    a:'A series of tasks where, if <strong>any task is delayed, the entire project completion date is delayed</strong>. Tasks not on the critical path have slack time — they can be delayed without affecting the overall schedule.' },
+  { id:17, topic:'t1', tLabel:'T1 · Intro',
+    q:'What is the formula for Expected Task Duration?',
+    a:'<strong>Expected Duration = (B + 4P + W) ÷ 6</strong><br>B = Best case, P = Probable case, W = Worst case<br>Weight ratio: 1:4:1<br>Example: B=20, P=24, W=34 → (20+96+34)÷6 = <strong>25 days</strong>' },
+  { id:18, topic:'t1', tLabel:'T1 · Intro',
+    q:'Name the 4 project management activities.',
+    a:'<ul><li><strong>Planning</strong> — identify all tasks, estimate time and cost</li><li><strong>Scheduling</strong> — create timetable using Gantt/PERT charts</li><li><strong>Monitoring</strong> — guide, supervise, and coordinate; take corrective action</li><li><strong>Reporting</strong> — regular progress reports to management, users, and team</li></ul>' },
+
+  // ── TOPIC 2: System Planning ──
+  { id:19, topic:'t2', tLabel:'T2 · Planning',
+    q:'What is a System Request?',
+    a:'A formal request submitted to the IS department describing <strong>problems or desired changes</strong> in an IS or business process. It begins the System Planning phase. A <span class="kw">request for IS services</span> describes current and expected usage levels.' },
+  { id:20, topic:'t2', tLabel:'T2 · Planning',
+    q:'What is a Preliminary Investigation? (Feasibility Study)',
+    a:'The first step of the Planning phase. Reviews <strong>anticipated costs and benefits</strong> and recommends a course of action. Consists of 6 steps: understand problem → define scope → fact-find → analyse data → evaluate feasibility → present results.' },
+  { id:21, topic:'t2', tLabel:'T2 · Planning',
+    q:'Name and explain the 4 types of feasibility (OETS).',
+    a:'<ul><li><strong>Operational</strong> — Will users actually use it? Does it solve the problem?</li><li><strong>Economic</strong> — Is the benefit worth the cost?</li><li><strong>Technical</strong> — Do we have the hardware/software available?</li><li><strong>Schedule</strong> — Can it be done on time?</li></ul>Mnemonic: <strong>OETS</strong>' },
+  { id:22, topic:'t2', tLabel:'T2 · Planning',
+    q:'What is project creep? How do you prevent it?',
+    a:'<strong>Project creep</strong> = gradual, unauthorised expansion of a project\'s scope. Prevented by clearly defining project scope using a <strong>Must Do / Should Do / Could Do / Won\'t Do</strong> list and documenting constraints carefully.' },
+  { id:23, topic:'t2', tLabel:'T2 · Planning',
+    q:'What is a system constraint?',
+    a:'A condition that restricts the project. Constraints can be:<ul><li><strong>Internal</strong> (company policy, budget, existing hardware)</li><li><strong>External</strong> (government law, vendor limitations)</li><li><strong>Mandatory</strong> or <strong>desirable</strong></li><li>Present or future</li></ul>Must be identified early in planning.' },
+  { id:24, topic:'t2', tLabel:'T2 · Planning',
+    q:'What is a fishbone (Ishikawa) diagram used for?',
+    a:'Used during fact-finding to identify the <strong>root causes</strong> of a problem. It visually shows cause-and-effect relationships. The problem is at the "head" of the fish; causes branch off as "bones." Helps understand which departments and processes are affected.' },
+  { id:25, topic:'t2', tLabel:'T2 · Planning',
+    q:'What sections are in a Preliminary Investigation Report?',
+    a:'<ul><li>Introduction</li><li>Systems Request Summary</li><li>Findings</li><li>Case for Action</li><li>Project Roles</li><li>Time and Cost Estimates</li><li>Expected Benefits</li><li>Appendix</li></ul>' },
+  { id:26, topic:'t2', tLabel:'T2 · Planning',
+    q:'Name the 6 fact-finding techniques.',
+    a:'<ul><li><strong>Interviews</strong> — primary method; costly but detailed</li><li><strong>Questionnaires/Surveys</strong> — large groups; cheaper</li><li><strong>Observation</strong> — verify what people say they do</li><li><strong>Document Review</strong> — understand current system</li><li><strong>Sampling</strong> — representative subset of records</li><li><strong>Research</strong> — internet, vendors, site visits</li></ul>' },
+
+  // ── TOPIC 3: System Analysis ──
+  { id:27, topic:'t3', tLabel:'T3 · Analysis',
+    q:'What are the 3 types of interview questions?',
+    a:'<ul><li><strong>Open-ended</strong> — Free answer, opinion, big picture. "What problems do you face?" </li><li><strong>Closed-ended</strong> — Yes/No or specific fact. "How many PCs in this dept?"</li><li><strong>Range-of-response</strong> — Scale or limited options. "Rate 1–10" or "Never/Always"</li></ul>' },
+  { id:28, topic:'t3', tLabel:'T3 · Analysis',
+    q:'Name the 3 sampling types used in fact-finding.',
+    a:'<ul><li><strong>Systematic</strong> — Every kth individual. E.g., every 10th customer from 200.</li><li><strong>Stratified</strong> — Divide into groups (strata), sample proportionally from each.</li><li><strong>Random</strong> — Every member has an equal chance of being selected.</li></ul>' },
+  { id:29, topic:'t3', tLabel:'T3 · Analysis',
+    q:'What is a Functional Requirement?',
+    a:'A statement of the <strong>services a system provides</strong> — what the system does. Example: "The system must calculate the GPA at the end of each semester." These describe what users need the system to perform.' },
+  { id:30, topic:'t3', tLabel:'T3 · Analysis',
+    q:'What is a Non-Functional Requirement?',
+    a:'A statement of <strong>operational system constraints</strong> — how the system performs. Also called <strong>quality attributes</strong>. May be more critical than functional requirements. Example: "Response time must not exceed 4 seconds" or "The system must support 25 users online simultaneously."' },
+  { id:31, topic:'t3', tLabel:'T3 · Analysis',
+    q:'Name the 5 categories of system requirements.',
+    a:'<ul><li><strong>Input</strong> — how data enters the system</li><li><strong>Output</strong> — information the system produces</li><li><strong>Process</strong> — rules converting input into useful output</li><li><strong>Performance</strong> — speed, capacity, reliability</li><li><strong>Control</strong> — security, access levels, audit trails, error logs</li></ul>' },
+  { id:32, topic:'t3', tLabel:'T3 · Analysis',
+    q:'What is an FDD (Functional Decomposition Diagram)?',
+    a:'A top-down graphical representation that <strong>breaks a business function into lower-level processes</strong> — like a family tree. Numbered hierarchically: 1.0 → 1.1 → 1.1.1. Created to understand all functions before building a DFD. Shows what the system does, not how.' },
+  { id:33, topic:'t3', tLabel:'T3 · Analysis',
+    q:'What is a DFD (Data Flow Diagram)?',
+    a:'A diagram showing <strong>how data moves through a system</strong>. Provides a <strong>logical model</strong> — shows WHAT the system does, not HOW. Uses 4 symbols: Process, Data Flow, Data Store, External Entity. Does NOT show program logic or timing.' },
+  { id:34, topic:'t3', tLabel:'T3 · Analysis',
+    q:'What are the 4 DFD symbols and their naming rules?',
+    a:'<ul><li><strong>Process</strong> (rectangle) = Verb + Noun: <em>VERIFY ORDER</em></li><li><strong>Data Flow</strong> (arrow) = Singular noun: <em>INVOICE</em></li><li><strong>Data Store</strong> (open rectangle) = Plural noun: <em>ORDERS</em></li><li><strong>External Entity</strong> (shaded rectangle) = Singular noun: <em>CUSTOMER</em></li></ul>' },
+  { id:35, topic:'t3', tLabel:'T3 · Analysis',
+    q:'What are the DFD rules for a PROCESS symbol?',
+    a:'<ul><li>Must have AT LEAST <strong>one input data flow AND one output data flow</strong></li><li>No <strong>spontaneous generation</strong> (output with no input)</li><li>No <strong>black hole</strong> (input with no output)</li><li>No <strong>grey hole</strong> (input insufficient to produce the output shown)</li></ul>' },
+  { id:36, topic:'t3', tLabel:'T3 · Analysis',
+    q:'What are the DFD rules for DATA STORE and EXTERNAL ENTITY?',
+    a:'<strong>Data Store:</strong><ul><li>Must connect to a PROCESS — never directly to another entity or data store</li><li>NOT shown in the Context Diagram</li></ul><strong>External Entity:</strong><ul><li>Must connect to a PROCESS</li><li>Can be a <em>source</em> (provides data) or a <em>sink</em> (receives data)</li></ul>' },
+  { id:37, topic:'t3', tLabel:'T3 · Analysis',
+    q:'What is the difference between leveling and balancing in DFDs?',
+    a:'<strong>Leveling</strong> = drawing increasingly detailed DFDs until all <em>functional primitives</em> are found. Also called exploding/partitioning/decomposing.<br><br><strong>Balancing</strong> = ensuring the input/output data flows of the <strong>parent DFD match the child DFD</strong> exactly. Data flows cannot appear/disappear between levels.' },
+  { id:38, topic:'t3', tLabel:'T3 · Analysis',
+    q:'What is a Context Diagram? What is NOT shown in it?',
+    a:'The <strong>top-level DFD</strong> (Level 0). Contains a single process symbol representing the entire system, with external entities and data flows around it. <strong>DATA STORES are NOT shown</strong> in the context diagram — they are internal to the system and only appear in Diagram 0 onwards.' },
+  { id:39, topic:'t3', tLabel:'T3 · Analysis',
+    q:'What is a functional primitive in a DFD?',
+    a:'A process that consists of a <strong>single function that is NOT exploded further</strong>. It is the lowest-level process in a DFD hierarchy. When all processes become functional primitives, the DFD leveling is complete. Each functional primitive must be described using process description tools.' },
+  { id:40, topic:'t3', tLabel:'T3 · Analysis',
+    q:'What is Structured English? Name its 3 building blocks.',
+    a:'A subset of standard English using only three logical structures:<ul><li><strong>Sequence</strong> — steps performed in order</li><li><strong>Selection</strong> — IF-THEN-ELSE (conditional choice)</li><li><strong>Iteration</strong> — WHILE loop / repeating steps</li></ul>Like pseudocode. Indented for readability. Used by both users and programmers.' },
+  { id:41, topic:'t3', tLabel:'T3 · Analysis',
+    q:'What is a Decision Table? How many rules does it have?',
+    a:'A matrix showing <strong>every combination of conditions and their outcomes</strong>. Number of rules = <strong>2ⁿ</strong> (n = number of conditions). Can be simplified by adding dashes (–) for irrelevant conditions and combining matching rules. Example: 3 conditions = 2³ = 8 rules.' },
+  { id:42, topic:'t3', tLabel:'T3 · Analysis',
+    q:'What is a Decision Tree? How does it differ from a Decision Table?',
+    a:'A <strong>graphical horizontal tree</strong> showing conditions on branches and actions at the far right. Read left to right. Contains the same information as a Decision Table but in visual form. Easier for non-technical users to understand. Branches represent condition outcomes.' },
+  { id:43, topic:'t3', tLabel:'T3 · Analysis',
+    q:'What is a Data Dictionary?',
+    a:'A central <strong>storehouse of information about all system data</strong> — like a library catalogue for data. Documents: data elements, data flows, data stores, processes, and external entities.<br><strong>Data element</strong> = smallest unit of data with meaning.<br><strong>Record</strong> = meaningful combination of related data elements.' },
+  { id:44, topic:'t3', tLabel:'T3 · Analysis',
+    q:'What is the difference between a Logical Model and a Physical Model?',
+    a:'<strong>Logical Model</strong> = defines system functionalities <em>without</em> considering physical implementation. Shows WHAT. Created during ANALYSIS phase. Uses DFDs.<br><br><strong>Physical Model</strong> = shows HOW the system will be constructed. Created during DESIGN phase. Includes screen layouts, database schemas, specific technology.' },
+  { id:45, topic:'t3', tLabel:'T3 · Analysis',
+    q:'What is the Four-Model Approach in system modelling?',
+    a:'A structured approach to system change:<ol style="padding-left:18px"><li>Physical model of CURRENT system</li><li>Logical model of CURRENT system</li><li>Logical model of NEW system</li><li>Physical model of NEW system</li></ol>Benefit: provides a clear picture of current functions before making any modifications.' },
+
+  // ── TOPIC 4: System Design ──
+  { id:46, topic:'t4', tLabel:'T4 · Design',
+    q:'Name the 7 principles of User-Centred Design.',
+    a:'<ul><li>1. Understand the Business</li><li>2. Maximise Graphical Effectiveness</li><li>3. Think Like a User</li><li>4. Use Models and Prototypes</li><li>5. Focus on Usability</li><li>6. Invite Feedback</li><li>7. Document Everything</li></ul>' },
+  { id:47, topic:'t4', tLabel:'T4 · Design',
+    q:'What is an Input Mask?',
+    a:'A template that <strong>forces data entry into a specific format</strong>. Restricts what can be typed and prevents format errors before they happen. Example: phone field shows <em>(___) ___-____</em>. Used for dates, SSNs, postcodes, phone numbers.' },
+  { id:48, topic:'t4', tLabel:'T4 · Design',
+    q:'What are the 3 types of reports? Describe each.',
+    a:'<ul><li><strong>Detail Report</strong> — one line per record. Full data for every transaction. Example: complete bank statement.</li><li><strong>Exception Report</strong> — only records meeting a specific condition. Example: items below minimum stock.</li><li><strong>Summary Report</strong> — totals only, no individual records. For management.</li></ul>' },
+  { id:49, topic:'t4', tLabel:'T4 · Design',
+    q:'What is the difference between Batch Input and Online Input?',
+    a:'<strong>Batch</strong>: Data collected then entered all at once at a scheduled time. Example: entering all weekly timecards on Friday. Not real-time.<br><br><strong>Online</strong>: Data entered immediately as transactions occur. Example: cashier scanning items at POS. Immediate validation.' },
+  { id:50, topic:'t4', tLabel:'T4 · Design',
+    q:'What are the 6 zones of a source document?',
+    a:'<ul><li><strong>Heading zone</strong> — company name, form title, number</li><li><strong>Control zone</strong> — ID codes, dates (for filing)</li><li><strong>Instruction zone</strong> — how to fill the form</li><li><strong>Body zone</strong> — main data entry area (at least half the form)</li><li><strong>Totals zone</strong> — summary totals</li><li><strong>Authorization zone</strong> — required signatures</li></ul>' },
+  { id:51, topic:'t4', tLabel:'T4 · Design',
+    q:'What is a Sequence Check? Give an example.',
+    a:'Used when data must be in a <strong>predetermined sequence</strong>. If data is out of order, it indicates an error.<br>Example: Work orders must be entered in numerical order. An out-of-sequence order number flags an error. Transactions must be entered chronologically.' },
+  { id:52, topic:'t4', tLabel:'T4 · Design',
+    q:'What is an Existence Check? Give an example.',
+    a:'Used for <strong>mandatory data items</strong> — a required field cannot be left empty.<br>Example: An employee record requires a Social Security Number. The system will not save the record until a suitable value is entered in that field.' },
+  { id:53, topic:'t4', tLabel:'T4 · Design',
+    q:'What is a Data Type Check? Give an example.',
+    a:'Ensures a data item <strong>fits the required data type</strong> (numeric, alphabetic, alphanumeric).<br>Example: An age field must contain only numbers. A name field can contain only alphabetic characters (A–Z). Alphanumeric fields allow both letters and numbers.' },
+  { id:54, topic:'t4', tLabel:'T4 · Design',
+    q:'What is a Range Check vs a Limit Check?',
+    a:'<strong>Range Check</strong>: Value must fall between a <em>minimum AND maximum</em>. Example: hours worked 0–24 per day.<br><strong>Limit Check</strong>: Only ONE boundary (either min OR max). Example: payment must be greater than zero (no upper limit). If only one limit = limit check.' },
+  { id:55, topic:'t4', tLabel:'T4 · Design',
+    q:'What is a Reasonableness Check? How does it differ from a Range Check?',
+    a:'Identifies values that are <strong>questionable but not necessarily wrong</strong> — they pass a range check but still seem unusual in context.<br>Example: A payment of $0.05 or $5,000,000 passes "greater than zero" but seems suspicious. A range check only tests min/max; a reasonableness check adds context-awareness.' },
+  { id:56, topic:'t4', tLabel:'T4 · Design',
+    q:'What is a Validity Check? What is another name for it?',
+    a:'Ensures a data item has <strong>values that match existing records</strong> in a related file. Also known as <strong>referential integrity</strong>.<br>Example: An inventory system with 20 valid item classes — any input not matching these classes fails. Customer number on an order must exist in the customer master file.' },
+  { id:57, topic:'t4', tLabel:'T4 · Design',
+    q:'What is a Combination Check? Give an example.',
+    a:'Performed on <strong>two or more fields together</strong> to ensure they are consistent and reasonable when combined.<br>Example: Placing an order for 30 units but applying a discount rate only available for purchases of 100+ units — individually each field is valid, but combined they create a conflict.' },
+  { id:58, topic:'t4', tLabel:'T4 · Design',
+    q:'What are Batch Controls? What is a Hash Total?',
+    a:'Totals used to <strong>verify batch input</strong>. Unlike other validation checks, batch controls do NOT identify which specific record has an error — only that an error exists.<br><strong>Hash total</strong> = a meaningless sum used only for comparison purposes. Example: total of all order quantities before vs. after batch entry.' },
+  { id:59, topic:'t4', tLabel:'T4 · Design',
+    q:'What is Source Data Automation?',
+    a:'A popular online input method that <strong>combines online data entry with automated data capture</strong>. Uses RFID tags, magnetic data strips, smartphones. Accurate and fast — minimises human involvement in the data translation process. Examples: library RFID tags, contactless payment.' },
+  { id:60, topic:'t4', tLabel:'T4 · Design',
+    q:'What are the main elements of UI design that a systems analyst must consider?',
+    a:'<ul><li><strong>Input screens</strong> — data entry forms, field validation</li><li><strong>Output reports</strong> — detail, exception, summary</li><li><strong>Menus</strong> — navigation structure, number of choices</li><li><strong>Source documents</strong> — paper forms with 6 zones</li><li><strong>Help systems</strong> — online help, tutorials, FAQs</li></ul>' },
+
+  // ── TOPIC 5: Implementation & Support ──
+  { id:61, topic:'t5', tLabel:'T5 · Implementation',
+    q:'Name and describe the 3 types of testing.',
+    a:'<ul><li><strong>Unit Testing</strong> — tests a single program/module. Finds execution and logic errors.</li><li><strong>Integration Testing</strong> — tests 2+ dependent programs together (also called link testing). Verifies programs work when connected.</li><li><strong>System Testing</strong> — tests the entire IS. Confirms all specifications are met.</li></ul>' },
+  { id:62, topic:'t5', tLabel:'T5 · Implementation',
+    q:'Name the 4 types of system documentation.',
+    a:'<ul><li><strong>Program documentation</strong> — inputs, outputs, and logic of each module (for programmers)</li><li><strong>System documentation</strong> — how the whole system works: DFDs, data dictionaries (for analysts/IT)</li><li><strong>Operations documentation</strong> — how to run, schedule, distribute outputs (for ops staff)</li><li><strong>User documentation</strong> — manuals, help screens, tutorials (for end users)</li></ul>' },
+  { id:63, topic:'t5', tLabel:'T5 · Implementation',
+    q:'What are the 4 system changeover methods?',
+    a:'<ul><li><strong>Direct Cutover</strong> — immediate switch; risky but cheapest</li><li><strong>Parallel Operation</strong> — both systems run together; safest but most expensive</li><li><strong>Pilot Operation</strong> — one location first, then full rollout</li><li><strong>Phased Operation</strong> — module by module, gradually</li></ul>' },
+  { id:64, topic:'t5', tLabel:'T5 · Implementation',
+    q:'What are the 4 types of system maintenance?',
+    a:'<ul><li><strong>Corrective</strong> — fix errors. Initiated by <em>users</em>.</li><li><strong>Adaptive</strong> — add features. Initiated by <em>users</em>.</li><li><strong>Perfective</strong> — improve efficiency/reliability. Initiated by <em>IT department</em>.</li><li><strong>Preventive</strong> — prevent future problems. Initiated by <em>IT department</em>.</li></ul>' },
+  { id:65, topic:'t5', tLabel:'T5 · Implementation',
+    q:'What is the CIA Triangle in system security?',
+    a:'The three core elements of system security:<ul><li><strong>Confidentiality</strong> — protect information from unauthorised disclosure; ensures privacy</li><li><strong>Integrity</strong> — prevent unauthorised creation, modification, or deletion of data</li><li><strong>Availability</strong> — ensure authorised users have timely, reliable access to information</li></ul>' },
+  { id:66, topic:'t5', tLabel:'T5 · Implementation',
+    q:'Name the 6 levels of system security.',
+    a:'<ul><li><strong>Physical</strong> — locked server rooms, access badges</li><li><strong>Network</strong> — encryption, firewalls</li><li><strong>Application</strong> — input validation, software patches</li><li><strong>File</strong> — permissions, file encryption</li><li><strong>User</strong> — passwords, identity management</li><li><strong>Procedural</strong> — policies, employee training</li></ul>' },
+  { id:67, topic:'t5', tLabel:'T5 · Implementation',
+    q:'Describe the 4 types of backup.',
+    a:'<ul><li><strong>Full</strong> — everything copied; slowest. Restore: full backup only.</li><li><strong>Differential</strong> — changes since last FULL backup. Restore: full + last differential.</li><li><strong>Incremental</strong> — changes since last ANY backup. Restore: full + every incremental in sequence.</li><li><strong>Continuous/RAID</strong> — real-time recording. Near-instant restore.</li></ul>' },
+  { id:68, topic:'t5', tLabel:'T5 · Implementation',
+    q:'What are CASE tools?',
+    a:'<strong>Computer-Aided Systems/Software Engineering</strong> tools — software that helps systems analysts develop and maintain information systems. Many CASE tools can <strong>auto-generate program code</strong> from design specifications. Useful in RAD methodology.' },
+  { id:69, topic:'t5', tLabel:'T5 · Implementation',
+    q:'What is post-implementation evaluation?',
+    a:'A review conducted after the system goes live to determine if the system is <strong>performing as expected</strong>. Checks that goals have been met, users are satisfied, and performance targets are achieved. Results are used to guide future maintenance and improvements.' },
+  { id:70, topic:'t5', tLabel:'T5 · Implementation',
+    q:'What is data conversion in system implementation?',
+    a:'The process of <strong>transferring data from the old system to the new system</strong>. Can involve: converting file formats, cleaning old data, validating migrated data, and ensuring data integrity is maintained throughout the transfer process.' },
+
+  // ── MIXED TOPICS — key definitions ──
+  { id:71, topic:'t1', tLabel:'T1 · Intro',
+    q:'What is system software vs application software?',
+    a:'<strong>System Software</strong> — manages hardware components; can include OS for a single workstation or global network. Example: Windows, Linux, macOS.<br><strong>Application Software</strong> — programs that help users perform specific tasks. Example: payroll system, inventory management, word processor.' },
+  { id:72, topic:'t2', tLabel:'T2 · Planning',
+    q:'What is a Pareto chart and a scatter diagram? When are they used?',
+    a:'Both are data analysis tools used during fact-finding:<br><strong>Pareto chart</strong> — bar chart that identifies the most significant factors. Shows frequency of problems in descending order (the 80/20 rule).<br><strong>Scatter diagram</strong> — shows relationship between two variables. Identifies patterns and correlations in data.' },
+  { id:73, topic:'t3', tLabel:'T3 · Analysis',
+    q:'What is the difference between a source (supplier) and a sink in a DFD?',
+    a:'Both are types of <strong>External Entity</strong> (terminator):<br><strong>Source</strong> — an external entity that <em>provides/supplies data</em> to the system. Data flows FROM the source TO a process.<br><strong>Sink</strong> — an external entity that <em>receives data</em> from the system. Data flows FROM a process TO the sink.<br>An entity can be both source and sink.' },
+  { id:74, topic:'t4', tLabel:'T4 · Design',
+    q:'What is a storyboard in UI design?',
+    a:'A series of screen sketches showing <strong>how the interface will look and flow</strong>. Used as an initial design model before coding begins. Helps programmers understand the layout and navigation. Storyboards are numbered and saved as reference documentation.' },
+  { id:75, topic:'t5', tLabel:'T5 · Implementation',
+    q:'What is corrective maintenance vs adaptive maintenance?',
+    a:'<strong>Corrective</strong>: Fix existing errors in an operational system. Initiated by users who report problems. Example: debug a payroll calculation error.<br><strong>Adaptive</strong>: Add new enhancements and make the system easier to use. Initiated by users with new needs. Example: add mobile support or a new report.' },
+  { id:76, topic:'t5', tLabel:'T5 · Implementation',
+    q:'What is perfective vs preventive maintenance?',
+    a:'<strong>Perfective</strong>: Make the system more efficient, reliable, or maintainable. Initiated by IT department. Example: optimise database queries, compress files.<br><strong>Preventive</strong>: Prevent problems from occurring. Initiated by IT department. Example: install antivirus software, implement regular backup schedule.' },
+  { id:77, topic:'t3', tLabel:'T3 · Analysis',
+    q:'What is Diagram 0 in a DFD? What must it include?',
+    a:'Diagram 0 = the next level after the Context Diagram. It <strong>expands Process 0</strong> to show all major internal processes, data stores, and data flows. It MUST:<ul><li>Repeat all entities from the Context Diagram</li><li>Repeat all data flows to/from entities</li><li>Show all data stores (which were hidden in Context Diagram)</li></ul>' },
+  { id:78, topic:'t1', tLabel:'T1 · Intro',
+    q:'What are the 3 task dependency patterns in project scheduling?',
+    a:'<ul><li><strong>Dependent task</strong> — must be completed before the next task can begin (sequential)</li><li><strong>Multiple successor tasks</strong> — one task leads to two or more tasks that can proceed simultaneously</li><li><strong>Multiple predecessor tasks</strong> — two or more tasks must ALL finish before the next task can begin</li></ul>' },
+  { id:79, topic:'t2', tLabel:'T2 · Planning',
+    q:'What is the difference between a project scope and a project constraint?',
+    a:'<strong>Scope</strong> = what the project includes and excludes — the boundaries of the work. Should be specific, not vague.<br><strong>Constraint</strong> = a condition that limits the project options (budget, time, existing hardware, laws). Constraints are worked within; scope defines what is being built.' },
+  { id:80, topic:'t5', tLabel:'T5 · Implementation',
+    q:'Why is all maintenance work risky?',
+    a:'All maintenance changes carry risk because <strong>a change intended to fix or improve one part of the system can accidentally introduce new errors elsewhere</strong>. Careful analysis is required before making any change. Maintenance follows the same logical steps as development: analyse → design → code → test.' },
+];
+
+// ═══ STATE ═══
+let deck = [...ALL_CARDS];
+let current = 0;
+let flipped = false;
+let known = new Set();
+let review = new Set();
+let activeFilter = 'all';
+let viewMode = 'flip';
+
+// ═══ INIT ═══
+function init() {
+  renderCard();
+  renderGrid();
+  updateStats();
+}
+
+function renderCard() {
+  if (deck.length === 0) { showEmpty(); return; }
+  if (current >= deck.length) { showComplete(); return; }
+
+  const c = deck[current];
+  document.getElementById('cardWrap').classList.remove('flipped');
+  flipped = false;
+
+  // topic colour
+  const colMap = { t1:'#a98cff', t2:'#ff8caa', t3:'#5cf8c8', t4:'#fce05c', t5:'#fc9d5c' };
+  const bgMap = { t1:'rgba(124,92,252,0.18)', t2:'rgba(252,92,125,0.18)', t3:'rgba(92,248,200,0.18)', t4:'rgba(252,224,92,0.18)', t5:'rgba(252,157,92,0.18)' };
+  const col = colMap[c.topic] || '#a98cff';
+  const bg = bgMap[c.topic] || 'rgba(124,92,252,0.18)';
+
+  ['cardTag','cardTagB'].forEach(id => {
+    const el = document.getElementById(id);
+    el.textContent = c.tLabel;
+    el.style.background = bg;
+    el.style.color = col;
+  });
+
+  document.getElementById('cardNum').textContent = String(current+1).padStart(2,'0');
+  document.getElementById('cardQ').innerHTML = c.q;
+  document.getElementById('cardA').innerHTML = c.a;
+
+  // status buttons glow
+  const s = known.has(c.id) ? 'know' : review.has(c.id) ? 'review' : null;
+  document.querySelectorAll('.know-btn').forEach(b => b.style.fontWeight = '600');
+
+  // nav
+  document.getElementById('btnPrev').disabled = current === 0;
+  document.getElementById('btnNext').disabled = current === deck.length - 1;
+
+  // progress
+  updateProgress();
+}
+
+function flipCard() {
+  flipped = !flipped;
+  document.getElementById('cardWrap').classList.toggle('flipped', flipped);
+}
+
+function nextCard() {
+  if (current < deck.length - 1) {
+    current++;
+    renderCard();
+  } else {
+    showComplete();
+  }
+}
+
+function prevCard() {
+  if (current > 0) { current--; renderCard(); }
+}
+
+function markCard(type) {
+  const c = deck[current];
+  if (type === 'know') { known.add(c.id); review.delete(c.id); }
+  else { review.add(c.id); known.delete(c.id); }
+  updateStats();
+  updateGridCard(c.id);
+  if (current < deck.length - 1) { setTimeout(nextCard, 280); }
+  else { setTimeout(showComplete, 400); }
+}
+
+function updateProgress() {
+  const pct = deck.length > 0 ? Math.round((current+1) / deck.length * 100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `Card ${current+1} of ${deck.length}`;
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('statCurrent').textContent = current + 1;
+}
+
+function updateStats() {
+  document.getElementById('statTotal').textContent = deck.length;
+  document.getElementById('statKnow').textContent = known.size;
+  document.getElementById('statLearn').textContent = review.size;
+}
+
+// ═══ FILTER ═══
+function filterCards(filter, btn) {
+  activeFilter = filter;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+
+  if (filter === 'all') deck = [...ALL_CARDS];
+  else if (filter === 'review') deck = ALL_CARDS.filter(c => review.has(c.id));
+  else deck = ALL_CARDS.filter(c => c.topic === filter);
+
+  current = 0;
+  document.getElementById('completeEl').classList.remove('visible');
+  document.getElementById('arenaEl').classList.remove('hidden');
+  renderCard();
+  renderGrid();
+  updateStats();
+}
+
+// ═══ SHUFFLE ═══
+function shuffleCards() {
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  current = 0;
+  document.getElementById('completeEl').classList.remove('visible');
+  document.getElementById('arenaEl').classList.remove('hidden');
+  renderCard();
+  renderGrid();
+}
+
+// ═══ RESET ═══
+function resetAll() {
+  deck = [...ALL_CARDS];
+  current = 0; flipped = false;
+  known.clear(); review.clear();
+  activeFilter = 'all';
+  document.querySelectorAll('.chip').forEach((c,i) => c.classList.toggle('active', i===0));
+  document.getElementById('completeEl').classList.remove('visible');
+  document.getElementById('arenaEl').classList.remove('hidden');
+  renderCard();
+  renderGrid();
+  updateStats();
+}
+
+// ═══ COMPLETE SCREEN ═══
+function showComplete() {
+  document.getElementById('arenaEl').classList.add('hidden');
+  const el = document.getElementById('completeEl');
+  el.classList.add('visible');
+  const pct = deck.length > 0 ? Math.round(known.size / deck.length * 100) : 0;
+  document.getElementById('scoreNum').textContent = pct + '%';
+  document.getElementById('scoreLabel').textContent = `${known.size} of ${deck.length} cards marked "Got it!"`;
+}
+
+function showEmpty() {
+  document.getElementById('cardQ').textContent = 'No cards in this filter yet. Mark some cards for review first!';
+}
+
+// ═══ GRID VIEW ═══
+function renderGrid() {
+  const colMap = { t1:'#a98cff', t2:'#ff8caa', t3:'#5cf8c8', t4:'#fce05c', t5:'#fc9d5c' };
+  const bgMap = { t1:'rgba(124,92,252,0.15)', t2:'rgba(252,92,125,0.15)', t3:'rgba(92,248,200,0.15)', t4:'rgba(252,224,92,0.15)', t5:'rgba(252,157,92,0.15)' };
+  const grid = document.getElementById('gridEl');
+  grid.innerHTML = deck.map((c,i) => {
+    const col = colMap[c.topic] || '#a98cff';
+    const bg = bgMap[c.topic] || 'rgba(124,92,252,0.15)';
+    const status = known.has(c.id) ? '✓' : review.has(c.id) ? '✗' : '';
+    return `<div class="grid-card" id="gc-${c.id}" onclick="toggleGridCard(${c.id})" style="border-top:2px solid ${col}">
+      <div class="gc-tag" style="color:${col}">${c.tLabel}</div>
+      <div class="gc-q">${c.q}</div>
+      <div class="gc-reveal">tap to reveal</div>
+      <div class="gc-a">${c.a}</div>
+      <div class="gc-status">${status}</div>
+    </div>`;
+  }).join('');
+}
+
+function toggleGridCard(id) {
+  const el = document.getElementById('gc-'+id);
+  el.classList.toggle('revealed');
+}
+
+function updateGridCard(id) {
+  const el = document.getElementById('gc-'+id);
+  if (!el) return;
+  const status = known.has(id) ? '✓' : review.has(id) ? '✗' : '';
+  el.querySelector('.gc-status').textContent = status;
+}
+
+// ═══ VIEW TOGGLE ═══
+function setView(mode) {
+  viewMode = mode;
+  const arena = document.getElementById('arenaEl');
+  const grid = document.getElementById('gridEl');
+  const progressWrap = document.querySelector('.progress-wrap');
+  document.getElementById('btnFlipper').classList.toggle('active', mode==='flip');
+  document.getElementById('btnGrid').classList.toggle('active', mode==='grid');
+
+  if (mode === 'flip') {
+    arena.classList.remove('hidden');
+    grid.classList.remove('visible');
+    progressWrap.style.display = '';
+  } else {
+    arena.classList.add('hidden');
+    grid.classList.add('visible');
+    progressWrap.style.display = 'none';
+    document.getElementById('completeEl').classList.remove('visible');
+    renderGrid();
+  }
+}
+
+// ═══ KEYBOARD NAV ═══
+document.addEventListener('keydown', e => {
+  if (viewMode !== 'flip') return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextCard();
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prevCard();
+  else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipCard(); }
+  else if (e.key === 'g') markCard('know');
+  else if (e.key === 'r') markCard('review');
+});
+
+// ═══ START ═══
+init();
+</script>
+</body>
+</html>
